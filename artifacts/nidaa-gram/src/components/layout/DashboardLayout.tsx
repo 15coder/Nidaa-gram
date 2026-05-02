@@ -1,19 +1,17 @@
 import { ReactNode, useState } from "react";
 import { Sidebar } from "./Sidebar";
-import { Menu } from "lucide-react";
+import { Menu, Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/lib/auth";
 
 export function DashboardLayout({ children }: { children: ReactNode }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { user } = useAuth();
 
   return (
     <div className="min-h-screen flex w-full bg-background text-foreground">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
-      
+
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="h-16 flex items-center px-4 lg:px-8 border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-30">
+        <header className="h-16 flex items-center px-4 lg:px-8 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-30">
           <Button
             variant="ghost"
             size="icon"
@@ -22,11 +20,12 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           >
             <Menu size={20} />
           </Button>
-          
-          <div className="mr-auto flex items-center gap-4">
-            <span className="text-sm font-medium text-muted-foreground">
-              مرحباً، {user?.name || "المستخدم"}
-            </span>
+
+          <div className="flex items-center gap-2 mr-auto">
+            <div className="w-7 h-7 rounded-lg bg-primary/15 flex items-center justify-center">
+              <Bot size={14} className="text-primary" />
+            </div>
+            <span className="text-sm font-semibold text-foreground/80">نداء-غرام</span>
           </div>
         </header>
 

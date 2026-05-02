@@ -2,10 +2,9 @@ import { Switch, Route, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider, useAuth } from "@/lib/auth";
+import { AuthProvider } from "@/lib/auth";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 
-import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Contacts from "@/pages/contacts";
 import ContactDetail from "@/pages/contact-detail";
@@ -17,32 +16,11 @@ import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: {
-      retry: false,
-      refetchOnWindowFocus: false,
-    },
+    queries: { retry: false, refetchOnWindowFocus: false },
   },
 });
 
-function LoadingScreen() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center space-y-3">
-        <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center text-primary mx-auto animate-pulse text-xl">
-          🤖
-        </div>
-        <p className="text-muted-foreground text-sm">جاري التحميل...</p>
-      </div>
-    </div>
-  );
-}
-
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
-  const { user, isLoading } = useAuth();
-
-  if (isLoading) return <LoadingScreen />;
-  if (!user) return <Redirect to="/" />;
-
+function AppRoute({ component: Component }: { component: React.ComponentType }) {
   return (
     <DashboardLayout>
       <Component />
@@ -50,26 +28,17 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   );
 }
 
-function PublicRoute({ component: Component }: { component: React.ComponentType }) {
-  const { user, isLoading } = useAuth();
-
-  if (isLoading) return <LoadingScreen />;
-  if (user) return <Redirect to="/dashboard" />;
-
-  return <Component />;
-}
-
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={() => <PublicRoute component={Login} />} />
-      <Route path="/dashboard" component={() => <ProtectedRoute component={Dashboard} />} />
-      <Route path="/profile" component={() => <ProtectedRoute component={Profile} />} />
-      <Route path="/contacts" component={() => <ProtectedRoute component={Contacts} />} />
-      <Route path="/contacts/:id" component={() => <ProtectedRoute component={ContactDetail} />} />
-      <Route path="/logs" component={() => <ProtectedRoute component={Logs} />} />
-      <Route path="/daily-update" component={() => <ProtectedRoute component={DailyUpdate} />} />
-      <Route path="/settings" component={() => <ProtectedRoute component={Settings} />} />
+      <Route path="/" component={() => <Redirect to="/dashboard" />} />
+      <Route path="/dashboard" component={() => <AppRoute component={Dashboard} />} />
+      <Route path="/profile" component={() => <AppRoute component={Profile} />} />
+      <Route path="/contacts" component={() => <AppRoute component={Contacts} />} />
+      <Route path="/contacts/:id" component={() => <AppRoute component={ContactDetail} />} />
+      <Route path="/logs" component={() => <AppRoute component={Logs} />} />
+      <Route path="/daily-update" component={() => <AppRoute component={DailyUpdate} />} />
+      <Route path="/settings" component={() => <AppRoute component={Settings} />} />
       <Route component={NotFound} />
     </Switch>
   );
