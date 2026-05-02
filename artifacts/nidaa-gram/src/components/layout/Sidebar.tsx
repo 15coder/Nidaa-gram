@@ -8,6 +8,7 @@ import {
   CalendarClock,
   Settings,
   Bot,
+  Code2,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { href: "/logs", label: "سجل الردود", icon: MessageSquare },
   { href: "/daily-update", label: "حالتي اليوم", icon: CalendarClock },
   { href: "/settings", label: "الإعدادات", icon: Settings },
+  { href: "/developer", label: "عن المطور", icon: Code2 },
 ];
 
 interface SidebarProps {

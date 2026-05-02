@@ -12,6 +12,7 @@ import Profile from "@/pages/profile";
 import Logs from "@/pages/logs";
 import DailyUpdate from "@/pages/daily-update";
 import Settings from "@/pages/settings";
+import Developer from "@/pages/developer";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -39,6 +40,7 @@ function Router() {
       <Route path="/logs" component={() => <AppRoute component={Logs} />} />
       <Route path="/daily-update" component={() => <AppRoute component={DailyUpdate} />} />
       <Route path="/settings" component={() => <AppRoute component={Settings} />} />
+      <Route path="/developer" component={() => <AppRoute component={Developer} />} />
       <Route component={NotFound} />
     </Switch>
   );
