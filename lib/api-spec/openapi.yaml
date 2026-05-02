@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: نداء-غرام API - Digital Twin Telegram AI Assistant
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User profile and style configuration
+  - name: contacts
+    description: Contact management and relationship profiles
+  - name: bot-logs
+    description: Bot reply history and logs
+  - name: daily-update
+    description: Daily status updates
+  - name: bot-config
+    description: Bot configuration and emergency controls
+  - name: dashboard
+    description: Dashboard summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,391 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: OK
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  # USER PROFILE
+  /users/profile:
+    get:
+      operationId: getUserProfile
+      tags: [users]
+      summary: Get user AI personality profile
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    put:
+      operationId: updateUserProfile
+      tags: [users]
+      summary: Update user AI personality profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserProfileBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  # CONTACTS
+  /contacts:
+    get:
+      operationId: listContacts
+      tags: [contacts]
+      summary: List all contacts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Contact"
+    post:
+      operationId: createContact
+      tags: [contacts]
+      summary: Create a new contact profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateContactBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+
+  /contacts/{id}:
+    get:
+      operationId: getContact
+      tags: [contacts]
+      summary: Get contact by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+    put:
+      operationId: updateContact
+      tags: [contacts]
+      summary: Update contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateContactBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Contact"
+    delete:
+      operationId: deleteContact
+      tags: [contacts]
+      summary: Delete contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: No content
+
+  # BOT LOGS
+  /bot-logs:
+    get:
+      operationId: listBotLogs
+      tags: [bot-logs]
+      summary: List bot reply logs
+      parameters:
+        - name: contactId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BotLog"
+    post:
+      operationId: createBotLog
+      tags: [bot-logs]
+      summary: Create a bot log entry (called by bot)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBotLogBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotLog"
+
+  /bot-logs/{id}:
+    get:
+      operationId: getBotLog
+      tags: [bot-logs]
+      summary: Get bot log entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotLog"
+
+  # DAILY UPDATE
+  /daily-update:
+    get:
+      operationId: getDailyUpdate
+      tags: [daily-update]
+      summary: Get today's daily update
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyUpdate"
+    post:
+      operationId: setDailyUpdate
+      tags: [daily-update]
+      summary: Set today's daily status update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetDailyUpdateBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyUpdate"
+
+  # BOT CONFIG
+  /bot-config:
+    get:
+      operationId: getBotConfig
+      tags: [bot-config]
+      summary: Get bot configuration
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotConfig"
+    put:
+      operationId: updateBotConfig
+      tags: [bot-config]
+      summary: Update bot configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBotConfigBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotConfig"
+
+  /bot-config/emergency-stop:
+    post:
+      operationId: emergencyStop
+      tags: [bot-config]
+      summary: Emergency stop - immediately pause all bot activity
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotConfig"
+
+  /bot-config/emergency-resume:
+    post:
+      operationId: emergencyResume
+      tags: [bot-config]
+      summary: Resume bot after emergency stop
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotConfig"
+
+  # DASHBOARD
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-logs:
+    get:
+      operationId: getRecentLogs
+      tags: [dashboard]
+      summary: Get recent bot activity feed
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BotLog"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +433,368 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - name
+        - email
+        - password
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - email
+        - createdAt
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: string
+        dialect:
+          type: string
+          description: "e.g.: سورية، خليجية، مصرية، شامية، فصحى"
+        emojiPattern:
+          type: string
+          description: "مكثف، نادر، معتدل"
+        personalityTone:
+          type: string
+          description: "مرح، جاد، مختصر، مفصل"
+        writingStyleDescription:
+          type: string
+          description: Manual description of writing style
+        telegramBotToken:
+          type: string
+        telegramUserSessionString:
+          type: string
+        blacklistedTopics:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - userName
+        - dialect
+        - emojiPattern
+        - personalityTone
+        - writingStyleDescription
+        - blacklistedTopics
+        - createdAt
+        - updatedAt
+
+    UpdateUserProfileBody:
+      type: object
+      properties:
+        userName:
+          type: string
+        dialect:
+          type: string
+        emojiPattern:
+          type: string
+        personalityTone:
+          type: string
+        writingStyleDescription:
+          type: string
+        telegramBotToken:
+          type: string
+        telegramUserSessionString:
+          type: string
+        blacklistedTopics:
+          type: array
+          items:
+            type: string
+
+    Contact:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        contactName:
+          type: string
+        telegramUsername:
+          type: string
+        relationType:
+          type: string
+          description: "صديق، عائلة، عمل، عاطفي، غير معروف"
+        customRules:
+          type: string
+          description: Special instructions for this contact
+        blacklistAction:
+          type: string
+          description: "excuse_and_continue، notify_user، both"
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - contactName
+        - relationType
+        - blacklistAction
+        - isActive
+        - createdAt
+        - updatedAt
+
+    CreateContactBody:
+      type: object
+      properties:
+        contactName:
+          type: string
+        telegramUsername:
+          type: string
+        relationType:
+          type: string
+        customRules:
+          type: string
+        blacklistAction:
+          type: string
+      required:
+        - contactName
+        - relationType
+
+    UpdateContactBody:
+      type: object
+      properties:
+        contactName:
+          type: string
+        telegramUsername:
+          type: string
+        relationType:
+          type: string
+        customRules:
+          type: string
+        blacklistAction:
+          type: string
+        isActive:
+          type: boolean
+
+    BotLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        contactId:
+          type: integer
+        contactName:
+          type: string
+        incomingMessage:
+          type: string
+        botReply:
+          type: string
+        wasAutoSent:
+          type: boolean
+        wasBlacklisted:
+          type: boolean
+        mediaType:
+          type: string
+          description: "text، image، audio، video، null"
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - contactName
+        - incomingMessage
+        - botReply
+        - wasAutoSent
+        - wasBlacklisted
+        - createdAt
+
+    CreateBotLogBody:
+      type: object
+      properties:
+        contactId:
+          type: integer
+        contactName:
+          type: string
+        incomingMessage:
+          type: string
+        botReply:
+          type: string
+        wasAutoSent:
+          type: boolean
+        wasBlacklisted:
+          type: boolean
+        mediaType:
+          type: string
+      required:
+        - contactName
+        - incomingMessage
+        - botReply
+        - wasAutoSent
+        - wasBlacklisted
+
+    DailyUpdate:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        updateText:
+          type: string
+        date:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - updateText
+        - date
+        - createdAt
+
+    SetDailyUpdateBody:
+      type: object
+      properties:
+        updateText:
+          type: string
+      required:
+        - updateText
+
+    BotConfig:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        isActive:
+          type: boolean
+        isEmergencyStopped:
+          type: boolean
+        autoReplyEnabled:
+          type: boolean
+        notifyOnImportant:
+          type: boolean
+        notifyOnBlacklisted:
+          type: boolean
+        maxHistoryMessages:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - isActive
+        - isEmergencyStopped
+        - autoReplyEnabled
+        - notifyOnImportant
+        - notifyOnBlacklisted
+        - maxHistoryMessages
+        - updatedAt
+
+    UpdateBotConfigBody:
+      type: object
+      properties:
+        isActive:
+          type: boolean
+        autoReplyEnabled:
+          type: boolean
+        notifyOnImportant:
+          type: boolean
+        notifyOnBlacklisted:
+          type: boolean
+        maxHistoryMessages:
+          type: integer
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalContacts:
+          type: integer
+        totalRepliesTotal:
+          type: integer
+        repliesToday:
+          type: integer
+        blacklistedHandledToday:
+          type: integer
+        isActive:
+          type: boolean
+        isEmergencyStopped:
+          type: boolean
+        activeContactsCount:
+          type: integer
+      required:
+        - totalContacts
+        - totalRepliesTotal
+        - repliesToday
+        - blacklistedHandledToday
+        - isActive
+        - isEmergencyStopped
+        - activeContactsCount
